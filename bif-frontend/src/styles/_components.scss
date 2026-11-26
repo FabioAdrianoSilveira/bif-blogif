@@ -1,0 +1,254 @@
+@use 'variables' as v;
+@use 'mixins' as m;
+
+// ── Buttons ──
+.btn-primary {
+  @include m.button-primary;
+}
+
+.btn-secondary {
+  @include m.button-secondary;
+}
+
+.btn-danger {
+  @include m.button-danger;
+}
+
+.btn-sm {
+  padding: 0.35rem 0.8rem;
+  font-size: 0.85rem;
+}
+
+.btn-block {
+  width: 100%;
+}
+
+// ── Form ──
+.form-group {
+  margin-bottom: 1.2rem;
+
+  label {
+    display: block;
+    font-weight: 600;
+    font-size: 0.9rem;
+    color: v.$cor-marrom-medio;
+    margin-bottom: 0.3rem;
+  }
+
+  input, textarea, select {
+    @include m.input-field;
+  }
+
+  textarea {
+    min-height: 100px;
+    resize: vertical;
+  }
+
+  .field-error {
+    color: v.$cor-erro;
+    font-size: 0.82rem;
+    margin-top: 0.25rem;
+  }
+}
+
+.checkbox-group {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+
+  input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    accent-color: v.$cor-caramelo;
+  }
+
+  label {
+    font-weight: 500;
+    margin-bottom: 0;
+    cursor: pointer;
+  }
+}
+
+// ── Alert / Error ──
+.alert {
+  padding: 0.8rem 1rem;
+  border-radius: v.$radius-sm;
+  margin-bottom: 1rem;
+  font-size: 0.9rem;
+
+  &--error {
+    background-color: rgba(192, 57, 43, 0.08);
+    border: 1px solid rgba(192, 57, 43, 0.25);
+    color: v.$cor-erro;
+  }
+
+  &--success {
+    background-color: rgba(39, 174, 96, 0.08);
+    border: 1px solid rgba(39, 174, 96, 0.25);
+    color: v.$cor-sucesso;
+  }
+
+  &--warning {
+    background-color: rgba(230, 126, 34, 0.08);
+    border: 1px solid rgba(230, 126, 34, 0.25);
+    color: v.$cor-aviso;
+  }
+}
+
+// ── Validation Errors (ProblemDetails) ──
+.validation-errors {
+  background-color: rgba(192, 57, 43, 0.06);
+  border: 1px solid rgba(192, 57, 43, 0.2);
+  border-radius: v.$radius-sm;
+  padding: 0.8rem 1rem;
+  margin-bottom: 1rem;
+
+  .validation-errors__title {
+    font-weight: 600;
+    color: v.$cor-erro;
+    margin-bottom: 0.4rem;
+    font-size: 0.9rem;
+  }
+
+  ul {
+    margin: 0;
+    padding-left: 1.2rem;
+    list-style: disc;
+
+    li {
+      color: v.$cor-erro;
+      font-size: 0.85rem;
+      line-height: 1.5;
+    }
+  }
+}
+
+// ── Card ──
+.card {
+  @include m.card;
+  margin-bottom: 1rem;
+}
+
+// ── Tag badge ──
+.tag-badge {
+  display: inline-block;
+  padding: 0.2rem 0.6rem;
+  background-color: rgba(192, 133, 82, 0.12);
+  color: v.$cor-marrom-medio;
+  border-radius: 20px;
+  font-size: 0.8rem;
+  font-weight: 500;
+}
+
+// ── Pagination ──
+.pagination {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 2rem;
+
+  button {
+    @include m.button-base;
+    padding: 0.4rem 0.9rem;
+    font-size: 0.9rem;
+    background-color: v.$cor-branco;
+    color: v.$cor-marrom-medio;
+    border: 1px solid v.$cor-cinza-medio;
+
+    &.active {
+      background-color: v.$cor-caramelo;
+      color: v.$cor-branco;
+      border-color: v.$cor-caramelo;
+    }
+
+    &:hover:not(:disabled):not(.active) {
+      background-color: v.$cor-cinza-claro;
+    }
+  }
+
+  span {
+    font-size: 0.9rem;
+    color: v.$cor-cinza-texto;
+  }
+}
+
+// ── Loading spinner ──
+.loading {
+  text-align: center;
+  padding: 3rem 1rem;
+  color: v.$cor-cinza-texto;
+  font-size: 1rem;
+}
+
+// ── Empty state ──
+.empty-state {
+  text-align: center;
+  padding: 3rem 1rem;
+  color: v.$cor-cinza-texto;
+
+  h3 {
+    font-family: v.$font-serif;
+    margin-bottom: 0.5rem;
+    color: v.$cor-marrom-medio;
+  }
+}
+
+// ── Status badges ──
+.badge {
+  display: inline-block;
+  padding: 0.15rem 0.55rem;
+  border-radius: 20px;
+  font-size: 0.75rem;
+  font-weight: 600;
+
+  &--publico {
+    background-color: rgba(39, 174, 96, 0.12);
+    color: v.$cor-sucesso;
+  }
+
+  &--oculto {
+    background-color: rgba(230, 126, 34, 0.12);
+    color: v.$cor-aviso;
+  }
+
+  &--atendido {
+    background-color: rgba(39, 174, 96, 0.12);
+    color: v.$cor-sucesso;
+  }
+
+  &--pendente {
+    background-color: rgba(230, 126, 34, 0.12);
+    color: v.$cor-aviso;
+  }
+}
+
+// ── Inline actions ──
+.actions-row {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+// ── Multi-select for tags ──
+.tag-selector {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+
+  .tag-option {
+    @include m.button-base;
+    padding: 0.3rem 0.8rem;
+    font-size: 0.85rem;
+    background-color: v.$cor-cinza-claro;
+    color: v.$cor-marrom-medio;
+    border: 1px solid v.$cor-cinza-medio;
+
+    &.selected {
+      background-color: v.$cor-caramelo;
+      color: v.$cor-branco;
+      border-color: v.$cor-caramelo;
+    }
+  }
+}

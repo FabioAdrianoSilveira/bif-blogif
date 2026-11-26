@@ -1,0 +1,115 @@
+@use 'variables' as v;
+
+@mixin respond-to($breakpoint) {
+  @if $breakpoint == mobile {
+    @media (max-width: v.$bp-mobile) { @content; }
+  } @else if $breakpoint == tablet {
+    @media (max-width: v.$bp-tablet) { @content; }
+  } @else if $breakpoint == desktop {
+    @media (max-width: v.$bp-desktop) { @content; }
+  }
+}
+
+@mixin card {
+  background: v.$cor-branco;
+  border-radius: v.$radius-md;
+  box-shadow: v.$shadow-sm;
+  padding: 1.5rem;
+  transition: box-shadow 0.2s ease;
+
+  &:hover {
+    box-shadow: v.$shadow-md;
+  }
+}
+
+@mixin button-base {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.6rem 1.4rem;
+  border: none;
+  border-radius: v.$radius-sm;
+  font-family: v.$font-sans;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s, opacity 0.2s;
+  text-decoration: none;
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}
+
+@mixin button-primary {
+  @include button-base;
+  background-color: v.$cor-caramelo;
+  color: v.$cor-branco;
+
+  &:hover:not(:disabled) {
+    background-color: v.$cor-marrom-medio;
+  }
+}
+
+@mixin button-secondary {
+  @include button-base;
+  background-color: transparent;
+  color: v.$cor-marrom-medio;
+  border: 1.5px solid v.$cor-marrom-medio;
+
+  &:hover:not(:disabled) {
+    background-color: v.$cor-cinza-claro;
+  }
+}
+
+@mixin button-danger {
+  @include button-base;
+  background-color: v.$cor-erro;
+  color: v.$cor-branco;
+
+  &:hover:not(:disabled) {
+    background-color: darken(v.$cor-erro, 10%);
+  }
+}
+
+@mixin input-field {
+  width: 100%;
+  padding: 0.7rem 0.9rem;
+  border: 1.5px solid v.$cor-cinza-medio;
+  border-radius: v.$radius-sm;
+  font-family: v.$font-sans;
+  font-size: 0.95rem;
+  color: v.$cor-marrom-escuro;
+  background: v.$cor-branco;
+  transition: border-color 0.2s;
+  box-sizing: border-box;
+
+  &:focus {
+    outline: none;
+    border-color: v.$cor-caramelo;
+  }
+
+  &.error {
+    border-color: v.$cor-erro;
+  }
+}
+
+@mixin container {
+  max-width: v.$bp-wide;
+  margin: 0 auto;
+  padding: 0 1.5rem;
+
+  @include respond-to(mobile) {
+    padding: 0 1rem;
+  }
+}
+
+@mixin page-title {
+  font-family: v.$font-serif;
+  font-size: 1.8rem;
+  color: v.$cor-marrom-escuro;
+  margin-bottom: 1.5rem;
+  font-weight: 700;
+}
