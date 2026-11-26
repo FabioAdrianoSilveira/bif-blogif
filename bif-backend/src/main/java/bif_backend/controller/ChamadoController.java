@@ -2,6 +2,7 @@ package bif_backend.controller;
 
 import java.util.List;
 
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -14,7 +15,6 @@ import org.springframework.web.bind.annotation.RestController;
 
 import bif_backend.dto.ChamadoDTO;
 import bif_backend.model.Chamado;
-import bif_backend.model.ChamadoRepository;
 import bif_backend.model.Usuario;
 import bif_backend.service.ChamadoService;
 import jakarta.validation.Valid;
@@ -24,25 +24,22 @@ import jakarta.validation.Valid;
 public class ChamadoController {
 
     private final ChamadoService chamadoService;
-    private final ChamadoRepository chamadoRepository;
-    private ChamadoDTO chamadoDTO;
 
-    public ChamadoController(ChamadoService chamadoService, ChamadoRepository chamadoRepository) {
+    public ChamadoController(ChamadoService chamadoService) {
         this.chamadoService = chamadoService;
-        this.chamadoRepository = chamadoRepository;
     }
 
     @PostMapping("/chamados")
     public ResponseEntity<ChamadoDTO> abrirChamado(@Valid @RequestBody ChamadoDTO dto) {
         Chamado entidade = dto.toEntity();
         Chamado criado = chamadoService.abrirChamado(entidade, entidade.getRemetente());
-        return ResponseEntity.ok(ChamadoDTO.fromEntity(criado));
+        return ResponseEntity.status(HttpStatus.CREATED).body(ChamadoDTO.fromEntity(criado));
     }
 
     @GetMapping("/chamados/meus")
-    public ResponseEntity<List<ChamadoDTO>> listarMeusChamados(@RequestParam String remetenteUsername) {
+    public ResponseEntity<List<ChamadoDTO>> listarMeusChamados(@RequestParam Integer remetenteId) {
         Usuario remetente = new Usuario();
-        remetente.setUsername(remetenteUsername);
+        remetente.setId(remetenteId);
         List<ChamadoDTO> chamados = chamadoService.listarMeusChamados(remetente)
                 .stream()
                 .map(ChamadoDTO::fromEntity)
@@ -51,9 +48,9 @@ public class ChamadoController {
     }
 
     @GetMapping("/chamados")
-    public ResponseEntity<List<ChamadoDTO>> listarTodos(@RequestParam String adminUsername) {
+    public ResponseEntity<List<ChamadoDTO>> listarTodos(@RequestParam Integer adminId) {
         Usuario administrador = new Usuario();
-        administrador.setUsername(adminUsername);
+        administrador.setId(adminId);
         List<ChamadoDTO> chamados = chamadoService.listarTodosChamados(administrador)
                 .stream()
                 .map(ChamadoDTO::fromEntity)
@@ -65,12 +62,11 @@ public class ChamadoController {
     public ResponseEntity<ChamadoDTO> responderChamado(
             @PathVariable Integer id,
             @RequestBody ChamadoDTO dto,
-            @RequestParam String adminUsername
+            @RequestParam Integer adminId
     ) {
         Usuario administrador = new Usuario();
-        administrador.setUsername(adminUsername);
+        administrador.setId(adminId);
         Chamado respondido = chamadoService.responderChamado(id, dto.respostaAdministrador(), administrador);
         return ResponseEntity.ok(ChamadoDTO.fromEntity(respondido));
     }
 }
-

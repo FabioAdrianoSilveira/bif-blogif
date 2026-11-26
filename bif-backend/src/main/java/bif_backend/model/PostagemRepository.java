@@ -10,9 +10,11 @@ public interface PostagemRepository extends JpaRepository<Postagem, Integer> {
 
     List<Postagem> findByPublicoTrueOrderByDataDePublicacaoDesc();
 
-    List<Postagem> findByPublicoTrueOrAutorUsernameOrderByDataDePublicacaoDesc(String username);
+    List<Postagem> findByPublicoTrueOrAutorIdOrderByDataDePublicacaoDesc(Integer id);
 
     List<Postagem> findAllByOrderByDataDePublicacaoDesc();
+    
+    List<Postagem> findAllByOrderByDataDePublicacaoAsc();
 
     List<Postagem> findByTituloContainingIgnoreCaseOrderByDataDePublicacaoDesc(String titulo);
 

@@ -1,5 +1,6 @@
 package bif_backend.controller;
 
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -12,7 +13,6 @@ import org.springframework.web.bind.annotation.RestController;
 
 import bif_backend.dto.ComentarioDTO;
 import bif_backend.model.Comentario;
-import bif_backend.model.ComentarioRepository;
 import bif_backend.model.Usuario;
 import bif_backend.service.ComentarioService;
 import jakarta.validation.Valid;
@@ -22,15 +22,9 @@ import jakarta.validation.Valid;
 public class ComentarioController {
 
     private final ComentarioService comentarioService;
-    private final ComentarioRepository comentarioRepository;
-    private ComentarioDTO comentarioDTO;
 
-    public ComentarioController(
-            ComentarioService comentarioService,
-            ComentarioRepository comentarioRepository
-    ) {
+    public ComentarioController(ComentarioService comentarioService) {
         this.comentarioService = comentarioService;
-        this.comentarioRepository = comentarioRepository;
     }
 
     @PostMapping("/postagens/{postagemId}/comentarios")
@@ -40,7 +34,7 @@ public class ComentarioController {
     ) {
         Comentario entidade = dto.toEntity();
         Comentario criado = comentarioService.adicionarComentario(postagemId, entidade, entidade.getAutor());
-        return ResponseEntity.ok(ComentarioDTO.fromEntity(criado));
+        return ResponseEntity.status(HttpStatus.CREATED).body(ComentarioDTO.fromEntity(criado));
     }
 
     @PostMapping("/comentarios/{comentarioId}/respostas")
@@ -50,7 +44,7 @@ public class ComentarioController {
     ) {
         Comentario entidade = dto.toEntity();
         Comentario respondido = comentarioService.responderComentario(comentarioId, entidade, entidade.getAutor());
-        return ResponseEntity.ok(ComentarioDTO.fromEntity(respondido));
+        return ResponseEntity.status(HttpStatus.CREATED).body(ComentarioDTO.fromEntity(respondido));
     }
 
     @PutMapping("/comentarios/{comentarioId}")
@@ -66,12 +60,11 @@ public class ComentarioController {
     @DeleteMapping("/comentarios/{comentarioId}")
     public ResponseEntity<Void> remover(
             @PathVariable Integer comentarioId,
-            @RequestParam String usernameSolicitante
+            @RequestParam Integer solicitanteId
     ) {
         Usuario solicitante = new Usuario();
-        solicitante.setUsername(usernameSolicitante);
+        solicitante.setId(solicitanteId);
         comentarioService.removerComentario(comentarioId, solicitante);
         return ResponseEntity.noContent().build();
     }
 }
-

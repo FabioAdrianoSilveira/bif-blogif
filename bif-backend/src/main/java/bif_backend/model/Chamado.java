@@ -9,6 +9,7 @@ import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import lombok.AllArgsConstructor;
@@ -28,6 +29,9 @@ public class Chamado {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer id;
 
+    @Column(nullable = false)
+    private String titulo;
+    
     @Column(columnDefinition = "TEXT", nullable = false)
     private String conteudo;
 
@@ -41,10 +45,10 @@ public class Chamado {
     private String respostaAdministrador;
 
     @ManyToOne(optional = false)
+    @JoinColumn(name = "remetente_id", nullable = false)
     private Usuario remetente;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private Assunto assunto;
 }
-

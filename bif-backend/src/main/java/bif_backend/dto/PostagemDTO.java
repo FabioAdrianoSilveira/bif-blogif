@@ -1,10 +1,13 @@
 package bif_backend.dto;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
+import bif_backend.model.Comentario;
 import bif_backend.model.Postagem;
+import bif_backend.model.Tag;
 import bif_backend.model.Usuario;
 
 public record PostagemDTO(
@@ -14,7 +17,7 @@ public record PostagemDTO(
         String conteudo,
         LocalDate dataDePublicacao,
         Boolean publico,
-        String autorUsername,
+        Integer autorId,
         List<TagDTO> tags,
         List<ComentarioDTO> comentarios
 ) {
@@ -37,7 +40,7 @@ public record PostagemDTO(
                 postagem.getConteudo(),
                 postagem.getDataDePublicacao(),
                 postagem.getPublico(),
-                postagem.getAutor() != null ? postagem.getAutor().getUsername() : null,
+                postagem.getAutor() != null ? postagem.getAutor().getId() : null,
                 tagsDto,
                 comentariosDto
         );
@@ -51,18 +54,29 @@ public record PostagemDTO(
         postagem.setConteudo(this.conteudo);
         postagem.setDataDePublicacao(this.dataDePublicacao);
         postagem.setPublico(this.publico);
-        if (this.autorUsername != null) {
+        if (this.autorId != null) {
             Usuario autor = new Usuario();
-            autor.setUsername(this.autorUsername);
+            autor.setId(this.autorId);
             postagem.setAutor(autor);
         }
         if (this.tags != null) {
-            postagem.setTags(this.tags.stream().map(TagDTO::toEntity).toList());
+            List<Tag> listaTags = new ArrayList<>();
+            for (TagDTO tagDto : this.tags) {
+                if (tagDto != null) {
+                    listaTags.add(tagDto.toEntity());
+                }
+            }
+            postagem.setTags(listaTags);
         }
         if (this.comentarios != null) {
-            postagem.setComentarios(this.comentarios.stream().map(ComentarioDTO::toEntity).toList());
+            List<Comentario> listaComentarios = new ArrayList<>();
+            for (ComentarioDTO comDto : this.comentarios) {
+                if (comDto != null) {
+                    listaComentarios.add(comDto.toEntity());
+                }
+            }
+            postagem.setComentarios(listaComentarios);
         }
         return postagem;
     }
 }
-

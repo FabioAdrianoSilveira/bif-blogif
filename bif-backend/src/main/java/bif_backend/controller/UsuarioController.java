@@ -1,5 +1,6 @@
 package bif_backend.controller;
 
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -12,10 +13,11 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import bif_backend.dto.LoginDTO;
 import bif_backend.dto.UsuarioDTO;
 import bif_backend.model.Usuario;
-import bif_backend.model.UsuarioRepository;
 import bif_backend.service.UsuarioService;
+import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;
 
 @RestController
@@ -23,60 +25,60 @@ import jakarta.validation.Valid;
 public class UsuarioController {
 
     private final UsuarioService usuarioService;
-    private final UsuarioRepository usuarioRepository;
-    private UsuarioDTO usuarioDTO;
 
-    public UsuarioController(UsuarioService usuarioService, UsuarioRepository usuarioRepository) {
+    public UsuarioController(UsuarioService usuarioService) {
         this.usuarioService = usuarioService;
-        this.usuarioRepository = usuarioRepository;
     }
 
     @PostMapping("/usuarios")
     public ResponseEntity<UsuarioDTO> registrar(@Valid @RequestBody UsuarioDTO dto) {
         Usuario salvo = usuarioService.cadastrarUsuario(dto.toEntity());
-        return ResponseEntity.ok(UsuarioDTO.fromEntity(salvo));
+        return ResponseEntity.status(HttpStatus.CREATED).body(UsuarioDTO.fromEntity(salvo));
     }
 
-    @PutMapping("/usuarios/{username}")
+    @PutMapping("/usuarios/{id}")
     public ResponseEntity<UsuarioDTO> atualizar(
-            @PathVariable String username,
-            @Valid @RequestBody UsuarioDTO dto
+            @PathVariable Integer id,
+            @RequestBody UsuarioDTO dto
     ) {
-        Usuario atualizado = usuarioService.atualizarConta(username, dto.toEntity());
+        Usuario atualizado = usuarioService.atualizarConta(id, dto.toEntity());
         return ResponseEntity.ok(UsuarioDTO.fromEntity(atualizado));
     }
 
-    @DeleteMapping("/usuarios/{username}")
-    public ResponseEntity<Void> excluir(@PathVariable String username) {
-        usuarioService.excluirConta(username);
+    @DeleteMapping("/usuarios/{id}")
+    public ResponseEntity<Void> excluir(@PathVariable Integer id) {
+        usuarioService.excluirConta(id);
         return ResponseEntity.noContent().build();
     }
 
-    @GetMapping("/usuarios/{username}")
-    public ResponseEntity<UsuarioDTO> buscarPerfil(@PathVariable String username) {
-        Usuario encontrado = usuarioService.buscarPorUsername(username);
+    @GetMapping("/usuarios/{id}")
+    public ResponseEntity<UsuarioDTO> buscarPerfil(@PathVariable Integer id) {
+        Usuario encontrado = usuarioService.buscarPorId(id);
         return ResponseEntity.ok(UsuarioDTO.fromEntity(encontrado));
     }
 
     @PostMapping("/auth/login")
-    public ResponseEntity<UsuarioDTO> login(@RequestBody UsuarioDTO credenciais) {
-        Usuario autenticado = usuarioService.autenticar(credenciais.username(), credenciais.senha());
+    public ResponseEntity<UsuarioDTO> login(
+            @RequestBody LoginDTO credenciais,
+            HttpSession session
+    ) {
+        Usuario autenticado = usuarioService.autenticar(credenciais.email(), credenciais.senha());
+        session.setAttribute("USUARIO_LOGADO_ID", autenticado.getId());
         return ResponseEntity.ok(UsuarioDTO.fromEntity(autenticado));
     }
 
     @PostMapping("/auth/logout")
-    public ResponseEntity<Void> logout() {
-        usuarioService.logout();
+    public ResponseEntity<Void> logout(HttpSession session) {
+        usuarioService.logout(session);
         return ResponseEntity.noContent().build();
     }
 
-    @PatchMapping("/usuarios/{username}/administrador")
+    @PatchMapping("/usuarios/{id}/administrador")
     public ResponseEntity<UsuarioDTO> concederAdministrador(
-            @PathVariable String username,
-            @RequestParam String adminUsername
+            @PathVariable Integer id,
+            @RequestParam Integer adminId
     ) {
-        Usuario promovido = usuarioService.concederPrivilegiosAdministrador(adminUsername, username);
+        Usuario promovido = usuarioService.concederPrivilegiosAdministrador(adminId, id);
         return ResponseEntity.ok(UsuarioDTO.fromEntity(promovido));
     }
 }
-

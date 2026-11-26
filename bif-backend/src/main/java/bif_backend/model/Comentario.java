@@ -9,6 +9,7 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
@@ -33,6 +34,7 @@ public class Comentario {
     private String texto;
 
     @ManyToOne(optional = false)
+    @JoinColumn(name = "autor_id", nullable = false)
     private Usuario autor;
 
     @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)
@@ -46,4 +48,3 @@ public class Comentario {
         this.respostas.remove(resposta);
     }
 }
-

@@ -2,6 +2,7 @@ package bif_backend.controller;
 
 import java.util.List;
 
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -16,7 +17,6 @@ import org.springframework.web.bind.annotation.RestController;
 
 import bif_backend.dto.PostagemDTO;
 import bif_backend.model.Postagem;
-import bif_backend.model.PostagemRepository;
 import bif_backend.model.Usuario;
 import bif_backend.service.PostagemService;
 import jakarta.validation.Valid;
@@ -26,12 +26,9 @@ import jakarta.validation.Valid;
 public class PostagemController {
 
     private final PostagemService postagemService;
-    private final PostagemRepository postagemRepository;
-    private PostagemDTO postagemDTO;
 
-    public PostagemController(PostagemService postagemService, PostagemRepository postagemRepository) {
+    public PostagemController(PostagemService postagemService) {
         this.postagemService = postagemService;
-        this.postagemRepository = postagemRepository;
     }
 
     @GetMapping("/postagens")
@@ -39,12 +36,12 @@ public class PostagemController {
             @RequestParam(required = false) String titulo,
             @RequestParam(required = false) Integer tagId,
             @RequestParam(defaultValue = "true") Boolean recentes,
-            @RequestParam(required = false) String usernameSolicitante
+            @RequestParam(required = false) Integer solicitanteId
     ) {
         Usuario solicitante = null;
-        if (usernameSolicitante != null) {
+        if (solicitanteId != null) {
             solicitante = new Usuario();
-            solicitante.setUsername(usernameSolicitante);
+            solicitante.setId(solicitanteId);
         }
         List<PostagemDTO> resultado = postagemService
                 .buscarPostagens(titulo, tagId, Boolean.TRUE.equals(recentes), solicitante)
@@ -57,12 +54,12 @@ public class PostagemController {
     @GetMapping("/postagens/{id}")
     public ResponseEntity<PostagemDTO> acessarPostagem(
             @PathVariable Integer id,
-            @RequestParam(required = false) String usernameSolicitante
+            @RequestParam(required = false) Integer solicitanteId
     ) {
         Usuario solicitante = null;
-        if (usernameSolicitante != null) {
+        if (solicitanteId != null) {
             solicitante = new Usuario();
-            solicitante.setUsername(usernameSolicitante);
+            solicitante.setId(solicitanteId);
         }
         Postagem postagem = postagemService.acessarPostagem(id, solicitante);
         return ResponseEntity.ok(PostagemDTO.fromEntity(postagem));
@@ -72,7 +69,7 @@ public class PostagemController {
     public ResponseEntity<PostagemDTO> criarPostagem(@Valid @RequestBody PostagemDTO dto) {
         Postagem entidade = dto.toEntity();
         Postagem criada = postagemService.criarPostagem(entidade, entidade.getAutor());
-        return ResponseEntity.ok(PostagemDTO.fromEntity(criada));
+        return ResponseEntity.status(HttpStatus.CREATED).body(PostagemDTO.fromEntity(criada));
     }
 
     @PutMapping("/postagens/{id}")
@@ -88,10 +85,10 @@ public class PostagemController {
     @DeleteMapping("/postagens/{id}")
     public ResponseEntity<Void> excluirPostagem(
             @PathVariable Integer id,
-            @RequestParam String usernameSolicitante
+            @RequestParam Integer solicitanteId
     ) {
         Usuario solicitante = new Usuario();
-        solicitante.setUsername(usernameSolicitante);
+        solicitante.setId(solicitanteId);
         postagemService.excluirPostagem(id, solicitante);
         return ResponseEntity.noContent().build();
     }
@@ -99,12 +96,11 @@ public class PostagemController {
     @PatchMapping("/postagens/{id}/moderar")
     public ResponseEntity<PostagemDTO> moderarPostagem(
             @PathVariable Integer id,
-            @RequestParam String adminUsername
+            @RequestParam Integer adminId
     ) {
         Usuario administrador = new Usuario();
-        administrador.setUsername(adminUsername);
+        administrador.setId(adminId);
         Postagem moderada = postagemService.moderarPostagem(id, administrador);
         return ResponseEntity.ok(PostagemDTO.fromEntity(moderada));
     }
 }
-

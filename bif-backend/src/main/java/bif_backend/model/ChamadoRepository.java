@@ -8,10 +8,11 @@ import org.springframework.stereotype.Repository;
 @Repository
 public interface ChamadoRepository extends JpaRepository<Chamado, Integer> {
 
-    List<Chamado> findByRemetenteUsernameOrderByDataDeCriacaoDesc(String username);
+    boolean existsByRemetenteId(Integer remetenteId);
+
+    List<Chamado> findByRemetenteIdOrderByDataDeCriacaoDesc(Integer remetenteId);
 
     List<Chamado> findAllByOrderByDataDeCriacaoDesc();
 
     List<Chamado> findByAtendidoOrderByDataDeCriacaoDesc(Boolean atendido);
 }
-

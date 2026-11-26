@@ -3,7 +3,7 @@ package bif_backend.dto;
 import bif_backend.model.Usuario;
 
 public record UsuarioDTO(
-        String username,
+        Integer id,
         String email,
         String senha,
         String nome,
@@ -15,9 +15,9 @@ public record UsuarioDTO(
             return null;
         }
         return new UsuarioDTO(
-                usuario.getUsername(),
+                usuario.getId(),
                 usuario.getEmail(),
-                usuario.getSenha(),
+                null,
                 usuario.getNome(),
                 usuario.getAdministrador()
         );
@@ -25,7 +25,7 @@ public record UsuarioDTO(
 
     public Usuario toEntity() {
         return new Usuario(
-                this.username,
+                this.id,
                 this.email,
                 this.senha,
                 this.nome,
@@ -33,4 +33,3 @@ public record UsuarioDTO(
         );
     }
 }
-

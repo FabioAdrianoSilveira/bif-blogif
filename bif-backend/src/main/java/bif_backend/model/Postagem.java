@@ -10,6 +10,8 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.JoinTable;
 import jakarta.persistence.ManyToMany;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
@@ -46,9 +48,15 @@ public class Postagem {
     private Boolean publico;
 
     @ManyToOne(optional = false)
+    @JoinColumn(name = "autor_id", nullable = false)
     private Usuario autor;
 
     @ManyToMany
+    @JoinTable(
+            name = "postagem_tags",
+            joinColumns = @JoinColumn(name = "postagem_id"),
+            inverseJoinColumns = @JoinColumn(name = "tag_id")
+    )
     private List<Tag> tags = new ArrayList<>();
 
     @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)
@@ -70,4 +78,3 @@ public class Postagem {
         this.comentarios.remove(comentario);
     }
 }
-

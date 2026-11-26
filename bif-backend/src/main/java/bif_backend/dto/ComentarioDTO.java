@@ -1,5 +1,6 @@
 package bif_backend.dto;
 
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
@@ -9,7 +10,7 @@ import bif_backend.model.Usuario;
 public record ComentarioDTO(
         Integer id,
         String texto,
-        String autorUsername,
+        Integer autorId,
         List<ComentarioDTO> respostas
 ) {
 
@@ -24,7 +25,7 @@ public record ComentarioDTO(
         return new ComentarioDTO(
                 comentario.getId(),
                 comentario.getTexto(),
-                comentario.getAutor() != null ? comentario.getAutor().getUsername() : null,
+                comentario.getAutor() != null ? comentario.getAutor().getId() : null,
                 respostasDto
         );
     }
@@ -33,15 +34,20 @@ public record ComentarioDTO(
         Comentario comentario = new Comentario();
         comentario.setId(this.id);
         comentario.setTexto(this.texto);
-        if (this.autorUsername != null) {
+        if (this.autorId != null) {
             Usuario autor = new Usuario();
-            autor.setUsername(this.autorUsername);
+            autor.setId(this.autorId);
             comentario.setAutor(autor);
         }
         if (this.respostas != null) {
-            comentario.setRespostas(this.respostas.stream().map(ComentarioDTO::toEntity).toList());
+            List<Comentario> listaRespostas = new ArrayList<>();
+            for (ComentarioDTO respDto : this.respostas) {
+                if (respDto != null) {
+                    listaRespostas.add(respDto.toEntity());
+                }
+            }
+            comentario.setRespostas(listaRespostas);
         }
         return comentario;
     }
 }
-
